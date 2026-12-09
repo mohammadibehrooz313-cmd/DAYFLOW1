@@ -335,7 +335,6 @@ textarea { resize: vertical; }
 }
 .calendar-header span { font-weight: 700; font-size: 16px; }
 .nav-arrow {
-  background: var(--surface-2);.nav-arrow {
   background: var(--surface-2);
   border: none;
   color: var(--text);
