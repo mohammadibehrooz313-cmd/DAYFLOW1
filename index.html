@@ -7,7 +7,458 @@
   <title>DAYFLOW | برنامه‌ریز شخصی</title>
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
-  <link rel="stylesheet" href="css/style.css">
+  
+  <!-- استایل‌ها اینجا قرار گرفتند -->
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-2: #F1F5F9;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --text-muted: #64748B;
+      --primary: #3B82F6;
+      --primary-hover: #2563EB;
+      --success: #10B981;
+      --danger: #EF4444;
+      --warning: #F59E0B;
+      --shadow: 0 1px 3px rgba(15,23,42,.06), 0 4px 12px rgba(15,23,42,.04);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0F172A;
+      --surface: #1E293B;
+      --surface-2: #334155;
+      --border: #334155;
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --primary: #8B5CF6;
+      --primary-hover: #7C3AED;
+      --shadow: 0 1px 3px rgba(0,0,0,.3), 0 4px 12px rgba(0,0,0,.2);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Vazirmatn', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background .2s, color .2s;
+    }
+
+    svg { width: 20px; height: 20px; }
+
+    /* ===== سایدبار ===== */
+    .sidebar {
+      position: fixed;
+      top: 0; right: 0;
+      width: 240px;
+      height: 100vh;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 50;
+      transition: transform .25s;
+    }
+
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      padding: 6px 10px 20px;
+      color: var(--primary);
+    }
+    .brand-logo { width: 28px; height: 28px; }
+    .brand-name {
+      font-size: 20px; font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--text);
+    }
+
+    .nav { display: flex; flex-direction: column; gap: 4px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 11px 14px;
+      border: none; background: transparent;
+      color: var(--text-muted);
+      font-family: inherit; font-size: 14.5px;
+      border-radius: 10px; cursor: pointer;
+      text-align: right;
+      transition: all .15s;
+    }
+    .nav-item:hover { background: var(--surface-2); color: var(--text); }
+    .nav-item.active {
+      background: var(--primary); color: #fff;
+    }
+
+    /* ===== محتوا ===== */
+    .main {
+      margin-right: 240px;
+      padding: 20px 30px 40px;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      display: flex; align-items: center; gap: 16px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+    .menu-btn {
+      display: none;
+      background: none; border: none; color: var(--text);
+      cursor: pointer; padding: 6px;
+    }
+    .today-date {
+      font-size: 14px; color: var(--text-muted); flex: 1;
+    }
+    .theme-toggle {
+      background: var(--surface-2); border: none;
+      color: var(--text); border-radius: 10px;
+      padding: 8px; cursor: pointer;
+      display: flex; align-items: center;
+    }
+    [data-theme="light"] .icon-moon { display: none; }
+    [data-theme="dark"] .icon-sun { display: none; }
+
+    /* ===== View ===== */
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn .2s; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    .page-title { font-size: 24px; font-weight: 800; margin-bottom: 20px; }
+    .section-title { font-size: 17px; font-weight: 700; margin: 26px 0 12px; }
+
+    /* ===== آمار ===== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex; align-items: center; gap: 14px;
+      box-shadow: var(--shadow);
+    }
+    .stat-icon {
+      width: 46px; height: 46px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .icon-blue { background: rgba(59,130,246,.15); color: var(--primary); }
+    .icon-green { background: rgba(16,185,129,.15); color: var(--success); }
+    .icon-orange { background: rgba(245,158,11,.15); color: var(--warning); }
+    .stat-info { display: flex; flex-direction: column; gap: 2px; }
+    .stat-label { font-size: 12.5px; color: var(--text-muted); }
+    .stat-value { font-size: 22px; font-weight: 800; }
+
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-top: 16px;
+      box-shadow: var(--shadow);
+    }
+    .progress-header {
+      display: flex; justify-content: space-between;
+      margin-bottom: 10px; font-size: 14px; font-weight: 600;
+    }
+    .progress-bar {
+      height: 10px; background: var(--surface-2);
+      border-radius: 100px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; background: linear-gradient(90deg, var(--primary), var(--success));
+      border-radius: 100px; width: 0%;
+      transition: width .4s;
+    }
+
+    /* ===== فرم ===== */
+    .add-form {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr auto;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 14px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .add-form.note-form {
+      grid-template-columns: 1fr 1fr auto;
+      grid-template-rows: auto auto;
+    }
+    .add-form.note-form #noteBody { grid-column: 1 / 3; }
+
+    input, select, textarea {
+      font-family: inherit; font-size: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border .15s;
+      width: 100%;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    textarea { resize: vertical; }
+
+    .btn-primary {
+      background: var(--primary); color: #fff;
+      border: none; border-radius: 9px;
+      padding: 10px 18px; cursor: pointer;
+      font-family: inherit; font-weight: 600; font-size: 14px;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: background .15s;
+      white-space: nowrap;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 18px; border-radius: 9px;
+      cursor: pointer; font-family: inherit; font-weight: 600; font-size: 14px;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-danger {
+      background: var(--danger); color: #fff; border: none;
+      padding: 10px 18px; border-radius: 9px; cursor: pointer;
+      font-family: inherit; font-weight: 600; font-size: 14px;
+    }
+
+    /* ===== فیلتر ===== */
+    .filters { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .filter-btn {
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 7px 16px; border-radius: 100px;
+      cursor: pointer; font-family: inherit; font-size: 13px;
+      color: var(--text-muted);
+    }
+    .filter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* ===== تسک ===== */
+    .task-list { display: flex; flex-direction: column; gap: 8px; }
+    .task-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex; align-items: center; gap: 12px;
+      transition: all .15s;
+    }
+    .task-item:hover { box-shadow: var(--shadow); }
+    .task-item.done { opacity: .6; }
+    .task-item.done .task-title { text-decoration: line-through; }
+    .task-item.skipped { opacity: .5; }
+    .task-item.skipped .task-title { text-decoration: line-through; color: var(--danger); }
+
+    .priority-dot {
+      width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+    }
+    .priority-low { background: var(--success); }
+    .priority-medium { background: var(--warning); }
+    .priority-high { background: var(--danger); }
+
+    .task-info { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+    .task-title { font-weight: 600; font-size: 14.5px; }
+    .task-meta { font-size: 12px; color: var(--text-muted); display: flex; gap: 12px; }
+
+    .task-actions { display: flex; gap: 6px; }
+    .icon-btn {
+      border: none; background: transparent;
+      width: 34px; height: 34px;
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all .15s;
+    }
+    .icon-btn.check { color: var(--success); background: rgba(16,185,129,.1); }
+    .icon-btn.check:hover { background: var(--success); color: #fff; }
+    .icon-btn.cross { color: var(--danger); background: rgba(239,68,68,.1); }
+    .icon-btn.cross:hover { background: var(--danger); color: #fff; }
+    .icon-btn.delete { color: var(--text-muted); }
+    .icon-btn.delete:hover { background: var(--surface-2); color: var(--danger); }
+    .icon-btn svg { width: 16px; height: 16px; }
+
+    .empty-state {
+      text-align: center; padding: 40px 20px;
+      color: var(--text-muted); font-size: 14px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+
+    /* ===== یادآوری ===== */
+    .reminder-list { display: flex; flex-direction: column; gap: 8px; }
+    .reminder-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--warning);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex; align-items: flex-start; gap: 12px;
+    }
+    .reminder-item.done { opacity: .55; border-right-color: var(--success); }
+    .reminder-body { flex: 1; }
+    .reminder-title { font-weight: 700; font-size: 14.5px; margin-bottom: 4px; }
+    .reminder-desc { font-size: 13px; color: var(--text-muted); margin-bottom: 6px; }
+    .reminder-time { font-size: 12px; color: var(--primary); font-weight: 600; }
+
+    /* ===== یادداشت ===== */
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .note-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      position: relative;
+      transition: all .15s;
+    }
+    .note-card:hover { box-shadow: var(--shadow); }
+    .note-card.pinned { border-color: var(--warning); }
+    .note-title { font-weight: 700; font-size: 14.5px; margin-bottom: 6px; padding-left: 28px; }
+    .note-body { font-size: 13px; color: var(--text-muted); line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
+    .note-actions { position: absolute; top: 10px; left: 10px; display: flex; gap: 2px; }
+    .note-actions .icon-btn { width: 28px; height: 28px; }
+    .pin-btn.active { color: var(--warning); background: rgba(245,158,11,.15); }
+
+    /* ===== تقویم ===== */
+    .calendar-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .calendar-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .calendar-header span { font-weight: 700; font-size: 16px; }
+    .nav-arrow {
+      background: var(--surface-2);
+      border: none;
+      color: var(--text);
+      width: 34px; height: 34px;
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .cal-day-name {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 8px 0;
+      font-weight: 600;
+    }
+    .cal-day {
+      aspect-ratio: 1;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 9px;
+      font-size: 13.5px;
+      cursor: pointer;
+      background: var(--surface-2);
+      border: 1px solid transparent;
+      transition: all .15s;
+      position: relative;
+    }
+    .cal-day:hover { border-color: var(--primary); }
+    .cal-day.today { background: var(--primary); color: #fff; font-weight: 700; }
+    .cal-day.selected { border-color: var(--primary); border-width: 2px; }
+    .cal-day.empty { background: transparent; cursor: default; }
+    .cal-day .dot {
+      position: absolute; bottom: 4px;
+      width: 4px; height: 4px; border-radius: 50%;
+      background: var(--warning);
+    }
+    .cal-day.today .dot { background: #fff; }
+
+    /* ===== تنظیمات ===== */
+    .settings-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .settings-card h3 { font-size: 15px; margin-bottom: 12px; font-weight: 700; }
+    .settings-card.danger { border-color: rgba(239,68,68,.4); }
+    .hint { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.7; }
+    .setting-row {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px;
+    }
+    .theme-options { display: flex; gap: 6px; }
+    .theme-opt {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 18px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-family: inherit; font-size: 13px;
+    }
+    .theme-opt.active {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+    .settings-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    /* ===== Toast ===== */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text);
+      color: var(--surface);
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all .25s;
+      z-index: 200;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 900px) {
+      .add-form { grid-template-columns: 1fr 1fr; }
+      .add-form.note-form { grid-template-columns: 1fr; }
+      .add-form.note-form #noteBody { grid-column: auto; }
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 700px) {
+      .sidebar { transform: translateX(100%); }
+      .sidebar.open { transform: translateX(0); box-shadow: -10px 0 30px rgba(0,0,0,.2); }
+      .main { margin-right: 0; padding: 16px; }
+      .menu-btn { display: flex; }
+      .add-form { grid-template-columns: 1fr; }
+      .page-title { font-size: 20px; }
+      .stat-value { font-size: 18px; }
+    }
+  </style>
 </head>
 <body>
 
@@ -232,15 +683,602 @@
 <!-- Toast -->
 <div class="toast" id="toast"></div>
 
-<!-- اسکریپت‌ها -->
-<script src="js/calendar.js"></script>
-<script src="js/storage.js"></script>
-<script src="js/theme.js"></script>
-<script src="js/app.js"></script>
 <script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch(()=>{});
+// ================== کدهای calendar.js ==================
+const Calendar = (() => {
+  const PERSIAN_MONTHS = [
+    'فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور',
+    'مهر','آبان','آذر','دی','بهمن','اسفند'
+  ];
+  const PERSIAN_WEEKDAYS = ['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
+
+  function toJalali(gy, gm, gd) {
+    const g_d_m = [0,31,59,90,120,151,181,212,243,273,304,334];
+    let jy = (gy <= 1600) ? 0 : 979;
+    gy -= (gy <= 1600) ? 621 : 1600;
+    const gy2 = (gm > 2) ? (gy + 1) : gy;
+    let days = (365 * gy) + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100)
+      + Math.floor((gy2 + 399) / 400) - 80 + gd + g_d_m[gm - 1];
+    jy += 33 * Math.floor(days / 12053); days %= 12053;
+    jy += 4 * Math.floor(days / 1461); days %= 1461;
+    if (days > 365) { jy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
+    const jm = (days < 186) ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
+    const jd = 1 + ((days < 186) ? (days % 31) : ((days - 186) % 30));
+    return { jy, jm, jd };
   }
+
+  function toGregorian(jy, jm, jd) {
+    let gy = (jy <= 979) ? 621 : 1600;
+    jy -= (jy <= 979) ? 0 : 979;
+    let days = (365 * jy) + (Math.floor(jy / 33) * 8) + Math.floor(((jy % 33) + 3) / 4) + 78 + jd
+      + ((jm < 7) ? (jm - 1) * 31 : ((jm - 7) * 30) + 186);
+    gy += 400 * Math.floor(days / 146097); days %= 146097;
+    if (days > 36524) {
+      gy += 100 * Math.floor(--days / 36524); days %= 36524;
+      if (days >= 365) days++;
+    }
+    gy += 4 * Math.floor(days / 1461); days %= 1461;
+    if (days > 365) { gy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
+    let gd = days + 1;
+    const sal_a = [0,31,(gy%4===0 && gy%100!==0)||gy%400===0 ? 29 : 28,31,30,31,30,31,31,30,31,30,31];
+    let gm = 0;
+    for (gm = 0; gm < 13 && gd > sal_a[gm]; gm++) gd -= sal_a[gm];
+    return { gy, gm, gd };
+  }
+
+  function today() {
+    const now = new Date();
+    const j = toJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    return { jy: j.jy, jm: j.jm, jd: j.jd };
+  }
+
+  function toKey(jy, jm, jd) {
+    return `${jy}-${String(jm).padStart(2,'0')}-${String(jd).padStart(2,'0')}`;
+  }
+
+  function todayKey() {
+    const t = today();
+    return toKey(t.jy, t.jm, t.jd);
+  }
+
+  function format(jy, jm, jd) {
+    return `${jd} ${PERSIAN_MONTHS[jm - 1]} ${jy}`;
+  }
+
+  function formatFull() {
+    const t = today();
+    const now = new Date();
+    const wd = PERSIAN_WEEKDAYS[(now.getDay() + 1) % 7];
+    return `${wd}، ${t.jd} ${PERSIAN_MONTHS[t.jm - 1]} ${t.jy}`;
+  }
+
+  function daysInMonth(jy, jm) {
+    if (jm <= 6) return 31;
+    if (jm <= 11) return 30;
+    const { gy, gm, gd } = toGregorian(jy, 12, 1);
+    const next = toJalali(gy + 1, 1, 1);
+    return (next.jy === jy + 1 && next.jm === 1 && next.jd === 1) ? 30 : 29;
+  }
+
+  function firstWeekday(jy, jm) {
+    const { gy, gm, gd } = toGregorian(jy, jm, 1);
+    const date = new Date(gy, gm - 1, gd);
+    return (date.getDay() + 1) % 7;
+  }
+
+  return {
+    toJalali, toGregorian, today, todayKey, toKey, format, formatFull,
+    daysInMonth, firstWeekday, PERSIAN_MONTHS, PERSIAN_WEEKDAYS
+  };
+})();
+
+// ================== کدهای storage.js ==================
+const Storage = (() => {
+  const KEYS = {
+    tasks: 'dayflow_tasks',
+    notes: 'dayflow_notes',
+    reminders: 'dayflow_reminders',
+    theme: 'dayflow_theme'
+  };
+
+  function get(key, fallback = []) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch { return fallback; }
+  }
+  function set(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+  }
+
+  return {
+    getTasks:      () => get(KEYS.tasks),
+    setTasks:      (v) => set(KEYS.tasks, v),
+    getNotes:      () => get(KEYS.notes),
+    setNotes:      (v) => set(KEYS.notes, v),
+    getReminders:  () => get(KEYS.reminders),
+    setReminders:  (v) => set(KEYS.reminders, v),
+    getTheme:      () => localStorage.getItem(KEYS.theme) || 'light',
+    setTheme:      (v) => localStorage.setItem(KEYS.theme, v),
+    exportAll() {
+      return {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        tasks: this.getTasks(),
+        notes: this.getNotes(),
+        reminders: this.getReminders(),
+        theme: this.getTheme()
+      };
+    },
+    importAll(data) {
+      if (!data || typeof data !== 'object') throw new Error('فایل نامعتبر');
+      if (Array.isArray(data.tasks)) this.setTasks(data.tasks);
+      if (Array.isArray(data.notes)) this.setNotes(data.notes);
+      if (Array.isArray(data.reminders)) this.setReminders(data.reminders);
+      if (data.theme) this.setTheme(data.theme);
+    },
+    clearAll() {
+      Object.values(KEYS).forEach(k => localStorage.removeItem(k));
+    }
+  };
+})();
+
+// ================== کدهای theme.js ==================
+const Theme = (() => {
+  function apply(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    Storage.setTheme(theme);
+    document.querySelectorAll('.theme-opt').forEach(b => {
+      b.classList.toggle('active', b.dataset.theme === theme);
+    });
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = theme === 'dark' ? '#0F172A' : '#3B82F6';
+  }
+
+  function toggle() {
+    const current = document.documentElement.getAttribute('data-theme');
+    apply(current === 'dark' ? 'light' : 'dark');
+  }
+
+  function init() {
+    apply(Storage.getTheme());
+  }
+
+  return { apply, toggle, init };
+})();
+
+// ================== کدهای app.js ==================
+document.addEventListener('DOMContentLoaded', () => {
+  Theme.init();
+
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => document.querySelectorAll(sel);
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const fa = (n) => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function switchView(name) {
+    $$('.view').forEach(v => v.classList.remove('active'));
+    $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === name));
+    const target = $('#view-' + name);
+    if (target) target.classList.add('active');
+    $('#sidebar').classList.remove('open');
+
+    if (name === 'dashboard') renderDashboard();
+    if (name === 'tasks') renderTasks();
+    if (name === 'reminders') renderReminders();
+    if (name === 'notes') renderNotes();
+    if (name === 'calendar') renderCalendar();
+    if (name === 'settings') renderSettings();
+  }
+
+  $$('.nav-item').forEach(btn => {
+    btn.addEventListener('click', () => switchView(btn.dataset.view));
+  });
+  $('#menuBtn').addEventListener('click', () => $('#sidebar').classList.toggle('open'));
+  $('#themeToggle').addEventListener('click', Theme.toggle);
+
+  $('#todayDate').textContent = Calendar.formatFull();
+
+  function getTasks() { return Storage.getTasks(); }
+  function saveTasks(t) { Storage.setTasks(t); }
+
+  function taskElement(task) {
+    const el = document.createElement('div');
+    el.className = 'task-item ' + task.status;
+    const metaParts = [];
+    if (task.date) metaParts.push(Calendar.format(
+      ...task.date.split('-').map(Number)
+    ));
+    if (task.time) metaParts.push('ساعت ' + task.time);
+    el.innerHTML = `
+      <span class="priority-dot priority-${task.priority}"></span>
+      <div class="task-info">
+        <div class="task-title">${escapeHtml(task.title)}</div>
+        <div class="task-meta">${metaParts.map(escapeHtml).join(' • ')}</div>
+      </div>
+      <div class="task-actions">
+        <button class="icon-btn check" title="انجام شد" data-act="done">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+        <button class="icon-btn cross" title="رد شد" data-act="skip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <button class="icon-btn delete" title="حذف" data-act="delete">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+        </button>
+      </div>
+    `;
+    el.querySelector('[data-act="done"]').addEventListener('click', () => {
+      task.status = task.status === 'done' ? 'pending' : 'done';
+      updateTask(task);
+    });
+    el.querySelector('[data-act="skip"]').addEventListener('click', () => {
+      task.status = task.status === 'skipped' ? 'pending' : 'skipped';
+      updateTask(task);
+    });
+    el.querySelector('[data-act="delete"]').addEventListener('click', () => {
+      const all = getTasks().filter(t => t.id !== task.id);
+      saveTasks(all);
+      refreshAll();
+      toast('کار حذف شد');
+    });
+    return el;
+  }
+
+  function updateTask(task) {
+    const all = getTasks().map(t => t.id === task.id ? task : t);
+    saveTasks(all);
+    refreshAll();
+  }
+
+  function escapeHtml(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  $('#taskForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const title = $('#taskTitle').value.trim();
+    if (!title) return;
+    const date = $('#taskDate').value;
+    const g = date.split('-').map(Number);
+    const j = Calendar.toJalali(g[0], g[1], g[2]);
+    const task = {
+      id: uid(),
+      title,
+      priority: $('#taskPriority').value,
+      status: 'pending',
+      date: Calendar.toKey(j.jy, j.jm, j.jd),
+      time: $('#taskTime').value || '',
+      createdAt: Date.now()
+    };
+    const all = getTasks(); all.push(task); saveTasks(all);
+    e.target.reset();
+    $('#taskPriority').value = 'medium';
+    refreshAll();
+    toast('کار اضافه شد');
+  });
+
+  const now = new Date();
+  $('#taskDate').value = now.toISOString().slice(0, 10);
+
+  let currentFilter = 'all';
+  $$('.filter-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      currentFilter = b.dataset.filter;
+      $$('.filter-btn').forEach(x => x.classList.toggle('active', x === b));
+      renderTasks();
+    });
+  });
+
+  function renderTasks() {
+    const list = $('#tasksList');
+    list.innerHTML = '';
+    let tasks = getTasks().sort((a, b) => {
+      const order = { pending: 0, done: 1, skipped: 2 };
+      return order[a.status] - order[b.status] || b.createdAt - a.createdAt;
+    });
+    if (currentFilter !== 'all') tasks = tasks.filter(t => t.status === currentFilter);
+    if (!tasks.length) {
+      list.innerHTML = '<div class="empty-state">کاری برای نمایش وجود ندارد</div>';
+      return;
+    }
+    tasks.forEach(t => list.appendChild(taskElement(t)));
+  }
+
+  function renderDashboard() {
+    const todayKey = Calendar.todayKey();
+    const tasks = getTasks().filter(t => t.date === todayKey);
+    const done = tasks.filter(t => t.status === 'done').length;
+    const reminders = Storage.getReminders().filter(r => !r.done);
+    $('#statTasksTotal').textContent = fa(tasks.length);
+    $('#statTasksDone').textContent = fa(done);
+    $('#statReminders').textContent = fa(reminders.length);
+    const pct = tasks.length ? Math.round(done / tasks.length * 100) : 0;
+    $('#progressPercent').textContent = fa(pct) + '٪';
+    $('#progressFill').style.width = pct + '%';
+
+    const list = $('#dashboardTasks');
+    list.innerHTML = '';
+    if (!tasks.length) {
+      list.innerHTML = '<div class="empty-state">برای امروز کاری ثبت نشده</div>';
+    } else {
+      tasks.forEach(t => list.appendChild(taskElement(t)));
+    }
+  }
+
+  $('#reminderForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const title = $('#reminderTitle').value.trim();
+    if (!title) return;
+    const date = $('#reminderDate').value;
+    const g = date.split('-').map(Number);
+    const j = Calendar.toJalali(g[0], g[1], g[2]);
+    const reminder = {
+      id: uid(),
+      title,
+      description: $('#reminderDesc').value.trim(),
+      date: Calendar.toKey(j.jy, j.jm, j.jd),
+      time: $('#reminderTime').value,
+      done: false,
+      createdAt: Date.now()
+    };
+    const all = Storage.getReminders(); all.push(reminder);
+    Storage.setReminders(all);
+    e.target.reset();
+    $('#reminderDate').value = now.toISOString().slice(0, 10);
+    refreshAll();
+    toast('یادآوری ثبت شد');
+  });
+  $('#reminderDate').value = now.toISOString().slice(0, 10);
+
+  function renderReminders() {
+    const list = $('#remindersList');
+    list.innerHTML = '';
+    const items = Storage.getReminders().sort((a, b) => {
+      if (a.done !== b.done) return a.done ? 1 : -1;
+      return a.date.localeCompare(b.date) || a.time.localeCompare(b.time);
+    });
+    if (!items.length) {
+      list.innerHTML = '<div class="empty-state">یادآوری‌ای ثبت نشده</div>';
+      return;
+    }
+    items.forEach(r => {
+      const el = document.createElement('div');
+      el.className = 'reminder-item' + (r.done ? ' done' : '');
+      const dParts = r.date.split('-').map(Number);
+      el.innerHTML = `
+        <div class="reminder-body">
+          <div class="reminder-title">${escapeHtml(r.title)}</div>
+          ${r.description ? `<div class="reminder-desc">${escapeHtml(r.description)}</div>` : ''}
+          <div class="reminder-time">${escapeHtml(Calendar.format(...dParts))} • ساعت ${escapeHtml(r.time)}</div>
+        </div>
+        <div class="task-actions">
+          <button class="icon-btn check" title="انجام شد" data-act="toggle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          </button>
+          <button class="icon-btn delete" title="حذف" data-act="delete">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+          </button>
+        </div>
+      `;
+      el.querySelector('[data-act="toggle"]').addEventListener('click', () => {
+        r.done = !r.done;
+        const all = Storage.getReminders().map(x => x.id === r.id ? r : x);
+        Storage.setReminders(all);
+        refreshAll();
+      });
+      el.querySelector('[data-act="delete"]').addEventListener('click', () => {
+        const all = Storage.getReminders().filter(x => x.id !== r.id);
+        Storage.setReminders(all);
+        refreshAll();
+        toast('یادآوری حذف شد');
+      });
+      list.appendChild(el);
+    });
+  }
+
+  $('#noteForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const title = $('#noteTitle').value.trim();
+    if (!title) return;
+    const note = {
+      id: uid(),
+      title,
+      body: $('#noteBody').value.trim(),
+      pinned: false,
+      createdAt: Date.now()
+    };
+    const all = Storage.getNotes(); all.push(note);
+    Storage.setNotes(all);
+    e.target.reset();
+    refreshAll();
+    toast('یادداشت ذخیره شد');
+  });
+
+  function renderNotes() {
+    const grid = $('#notesList');
+    grid.innerHTML = '';
+    const notes = Storage.getNotes().sort((a, b) =>
+      (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.createdAt - a.createdAt
+    );
+    if (!notes.length) {
+      grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1">یادداشتی وجود ندارد</div>';
+      return;
+    }
+    notes.forEach(n => {
+      const el = document.createElement('div');
+      el.className = 'note-card' + (n.pinned ? ' pinned' : '');
+      el.innerHTML = `
+        <div class="note-actions">
+          <button class="icon-btn pin-btn ${n.pinned ? 'active' : ''}" title="سنجاق">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+          </button>
+          <button class="icon-btn delete" title="حذف">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+          </button>
+        </div>
+        <div class="note-title">${escapeHtml(n.title)}</div>
+        ${n.body ? `<div class="note-body">${escapeHtml(n.body)}</div>` : ''}
+      `;
+      el.querySelector('.pin-btn').addEventListener('click', () => {
+        n.pinned = !n.pinned;
+        const all = Storage.getNotes().map(x => x.id === n.id ? n : x);
+        Storage.setNotes(all);
+        refreshAll();
+      });
+      el.querySelector('.delete').addEventListener('click', () => {
+        const all = Storage.getNotes().filter(x => x.id !== n.id);
+        Storage.setNotes(all);
+        refreshAll();
+        toast('یادداشت حذف شد');
+      });
+      grid.appendChild(el);
+    });
+  }
+
+  let calYear, calMonth, calSelected;
+  function renderCalendar() {
+    if (!calYear) {
+      const t = Calendar.today();
+      calYear = t.jy; calMonth = t.jm;
+      calSelected = Calendar.todayKey();
+    }
+    $('#calendarTitle').textContent = `${Calendar.PERSIAN_MONTHS[calMonth - 1]} ${fa(calYear)}`;
+
+    const grid = $('#calendarGrid');
+    grid.innerHTML = '';
+
+    ['ش','ی','د','س','چ','پ','ج'].forEach(d => {
+      const el = document.createElement('div');
+      el.className = 'cal-day-name';
+      el.textContent = d;
+      grid.appendChild(el);
+    });
+
+    const firstWd = Calendar.firstWeekday(calYear, calMonth);
+    const total = Calendar.daysInMonth(calYear, calMonth);
+    const todayKey = Calendar.todayKey();
+
+    for (let i = 0; i < firstWd; i++) {
+      const el = document.createElement('div');
+      el.className = 'cal-day empty';
+      grid.appendChild(el);
+    }
+    const allTasks = getTasks();
+    for (let d = 1; d <= total; d++) {
+      const key = Calendar.toKey(calYear, calMonth, d);
+      const el = document.createElement('div');
+      el.className = 'cal-day';
+      if (key === todayKey) el.classList.add('today');
+      if (key === calSelected) el.classList.add('selected');
+      el.textContent = fa(d);
+      if (allTasks.some(t => t.date === key)) {
+        const dot = document.createElement('span');
+        dot.className = 'dot';
+        el.appendChild(dot);
+      }
+      el.addEventListener('click', () => {
+        calSelected = key;
+        renderCalendar();
+        renderSelectedDayTasks();
+      });
+      grid.appendChild(el);
+    }
+    renderSelectedDayTasks();
+  }
+
+  function renderSelectedDayTasks() {
+    const [jy, jm, jd] = calSelected.split('-').map(Number);
+    $('#calendarDayTitle').textContent = 'کارهای ' + Calendar.format(jy, jm, jd);
+    const list = $('#calendarDayTasks');
+    list.innerHTML = '';
+    const tasks = getTasks().filter(t => t.date === calSelected);
+    if (!tasks.length) {
+      list.innerHTML = '<div class="empty-state">کاری برای این روز ثبت نشده</div>';
+      return;
+    }
+    tasks.forEach(t => list.appendChild(taskElement(t)));
+  }
+
+  $('#prevMonth').addEventListener('click', () => {
+    calMonth--; if (calMonth < 1) { calMonth = 12; calYear--; }
+    renderCalendar();
+  });
+  $('#nextMonth').addEventListener('click', () => {
+    calMonth++; if (calMonth > 12) { calMonth = 1; calYear++; }
+    renderCalendar();
+  });
+
+  function renderSettings() {
+    const theme = Storage.getTheme();
+    document.querySelectorAll('.theme-opt').forEach(b => {
+      b.classList.toggle('active', b.dataset.theme === theme);
+      b.onclick = () => Theme.apply(b.dataset.theme);
+    });
+  }
+  $('#exportBtn').addEventListener('click', () => {
+    const data = Storage.exportAll();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    const t = Calendar.today();
+    a.download = `dayflow-backup-${t.jy}-${t.jm}-${t.jd}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    toast('پشتیبان دریافت شد');
+  });
+  $('#importFile').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        Storage.importAll(JSON.parse(reader.result));
+        Theme.init();
+        refreshAll();
+        toast('پشتیبان بازیابی شد');
+      } catch {
+        toast('فایل نامعتبر است');
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+  $('#clearAllBtn').addEventListener('click', () => {
+    if (confirm('تمام اطلاعات پاک شود؟ این عمل قابل بازگشت نیست.')) {
+      Storage.clearAll();
+      Theme.apply('light');
+      refreshAll();
+      toast('همه اطلاعات پاک شد');
+    }
+  });
+
+  function refreshAll() {
+    const active = document.querySelector('.view.active')?.id.replace('view-', '');
+    if (active === 'dashboard') renderDashboard();
+    if (active === 'tasks') renderTasks();
+    if (active === 'reminders') renderReminders();
+    if (active === 'notes') renderNotes();
+    if (active === 'calendar') renderCalendar();
+    if (active === 'settings') renderSettings();
+  }
+
+  renderDashboard();
+});
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
 </script>
 </body>
 </html>
